@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claims Chat Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+    <div class="bg-orb orb-c"></div>
+
+    <div class="app">
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" role="img" aria-label="Logo">
+                        <path d="M10 27c7-10 21-16 28-12 2 1 3 4 2 6-5 11-19 19-28 17-3-1-5-4-5-7 0-2 1-3 3-4z" />
+                        <circle cx="30" cy="18" r="4" />
+                    </svg>
+                </div>
+                <div class="brand-copy">
+                    <p class="eyebrow" id="brand-kicker">DamageCare AI</p>
+                    <h1 id="brand-title">Claims Chat Studio</h1>
+                    <p class="subtitle" id="brand-subtitle">Instant support for damage reports, refunds, and FAQs</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="lang-control">
+                    <label for="language-select" id="language-label">Language</label>
+                    <select id="language-select" aria-label="Language">
+                        <option value="en">English</option>
+                        <option value="es">Espanol</option>
+                        <option value="hi">Hindi</option>
+                        <option value="fr">Francais</option>
+                    </select>
+                </div>
+                <div class="status-pill" id="status-pill">Online</div>
+            </div>
+        </header>
+
+        <main class="app-body">
+            <aside class="side-panel">
+                <section class="panel-card">
+                    <h3 id="damage-title">Damage report</h3>
+                    <p id="damage-sub">Upload clear photos and describe the issue. We will route it to the right team.</p>
+                    <button class="primary-btn" id="damage-cta" type="button">Start damage report</button>
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="side-photo-input" accept="image/*" hidden>
+                        <button class="ghost-btn" id="upload-btn" type="button">Upload photos</button>
+                        <p class="upload-hint" id="upload-hint">JPG, PNG, WEBP up to 8MB</p>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <h3 id="faq-title">Quick FAQ</h3>
+                    <div class="chip-grid" id="faq-chips"></div>
+                </section>
+
+                <section class="panel-card">
+                    <h3 id="human-title">Human help</h3>
+                    <form id="handoff-form">
+                        <label for="handoff-name" id="handoff-name-label">Name</label>
+                        <input id="handoff-name" name="name" type="text" placeholder="Your name" required>
+                        <label for="handoff-email" id="handoff-email-label">Email</label>
+                        <input id="handoff-email" name="email" type="email" placeholder="you@example.com" required>
+                        <label for="handoff-order" id="handoff-order-label">Order ID</label>
+                        <input id="handoff-order" name="order_id" type="text" placeholder="ORD-0001">
+                        <label for="handoff-issue" id="handoff-issue-label">Issue summary</label>
+                        <textarea id="handoff-issue" name="issue" rows="3" placeholder="Describe the issue" required></textarea>
+                        <button class="primary-btn" id="handoff-submit" type="submit">Request human agent</button>
+                    </form>
+                </section>
+
+                <section class="panel-card analytics-card">
+                    <h3 id="analytics-title">Live analytics</h3>
+                    <div class="analytics-grid">
+                        <div>
+                            <span id="stat-total">0</span>
+                            <p id="stat-total-label">Total messages</p>
+                        </div>
+                        <div>
+                            <span id="stat-unknown">0</span>
+                            <p id="stat-unknown-label">Unanswered</p>
+                        </div>
+                        <div>
+                            <span id="stat-uploads">0</span>
+                            <p id="stat-uploads-label">Photos</p>
+                        </div>
+                        <div>
+                            <span id="stat-handoff">0</span>
+                            <p id="stat-handoff-label">Human requests</p>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <section class="chat-panel">
+                <div class="chat-intro">
+                    <div class="chat-intro-text">
+                        <h2 id="chat-title">Chat timeline</h2>
+                        <p id="chat-subtitle">Ask a question or start a damage report. Add photos when ready.</p>
+                    </div>
+                    <div class="chat-actions" id="quick-actions"></div>
+                </div>
+
+                <div class="chat-box" id="chat-box">
+                    <div class="chat-message bot-message">
+                        <div class="bubble">
+                            <p id="welcome-message">Hello! I can help with refunds, damage reports, and FAQs.</p>
+                            <span class="meta" id="welcome-meta">Tip: You can upload photos for damage assessment.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="composer">
+                    <button class="icon-btn" id="attach-btn" type="button" aria-label="Attach photo">
+                        <svg viewBox="0 0 24 24" role="img" aria-hidden="true">
+                            <path d="M7 7a5 5 0 0 1 10 0v8a3 3 0 0 1-6 0V8a1 1 0 0 1 2 0v7a1 1 0 0 0 2 0V7a3 3 0 0 0-6 0v9a5 5 0 0 0 10 0V7" />
+                        </svg>
+                    </button>
+                    <input type="file" id="photo-input" accept="image/*" hidden>
+                    <input type="text" id="user-input" placeholder="Type your message here..." autocomplete="off">
+                    <button class="primary-btn" id="send-btn" type="button">Send</button>
+                </div>
+                <div class="composer-footer">
+                    <span id="composer-hint">Multilingual support: pick a language above.</span>
+                    <span class="typing" id="typing-indicator">Bot is thinking...</span>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const state = {
+            language: 'en',
+            faqs: []
+        };
+
+        const uiStrings = {
+            en: {
+                brandKicker: 'DamageCare AI',
+                brandTitle: 'Claims Chat Studio',
+                brandSubtitle: 'Instant support for damage reports, refunds, and FAQs',
+                language: 'Language',
+                status: 'Online',
+                damageTitle: 'Damage report',
+                damageSub: 'Upload clear photos and describe the issue. We will route it to the right team.',
+                damageCta: 'Start damage report',
+                uploadBtn: 'Upload photos',
+                uploadHint: 'JPG, PNG, WEBP up to 8MB',
+                faqTitle: 'Quick FAQ',
+                humanTitle: 'Human help',
+                handoffName: 'Name',
+                handoffEmail: 'Email',
+                handoffOrder: 'Order ID',
+                handoffIssue: 'Issue summary',
+                handoffSubmit: 'Request human agent',
+                analyticsTitle: 'Live analytics',
+                statTotal: 'Total messages',
+                statUnknown: 'Unanswered',
+                statUploads: 'Photos',
+                statHandoff: 'Human requests',
+                chatTitle: 'Chat timeline',
+                chatSubtitle: 'Ask a question or start a damage report. Add photos when ready.',
+                welcome: 'Hello! I can help with refunds, damage reports, and FAQs.',
+                welcomeMeta: 'Tip: You can upload photos for damage assessment.',
+                composerHint: 'Multilingual support: pick a language above.',
+                inputPlaceholder: 'Type your message here...',
+                chips: ['Track order', 'Report damage', 'Return policy', 'Business hours'],
+                chipPrompts: ['Where is my order?', 'My item arrived damaged. What should I do?', 'What is your return policy?', 'What are your business hours?']
+            },
+            es: {
+                brandKicker: 'DamageCare AI',
+                brandTitle: 'Claims Chat Studio',
+                brandSubtitle: 'Soporte rapido para danos, reembolsos y FAQ',
+                language: 'Idioma',
+                status: 'En linea',
+                damageTitle: 'Reporte de danos',
+                damageSub: 'Sube fotos claras y describe el problema. Lo enviaremos al equipo correcto.',
+                damageCta: 'Iniciar reporte de danos',
+                uploadBtn: 'Subir fotos',
+                uploadHint: 'JPG, PNG, WEBP hasta 8MB',
+                faqTitle: 'FAQ rapidas',
+                humanTitle: 'Ayuda humana',
+                handoffName: 'Nombre',
+                handoffEmail: 'Correo',
+                handoffOrder: 'ID de pedido',
+                handoffIssue: 'Resumen del problema',
+                handoffSubmit: 'Pedir agente humano',
+                analyticsTitle: 'Analitica en vivo',
+                statTotal: 'Mensajes totales',
+                statUnknown: 'Sin respuesta',
+                statUploads: 'Fotos',
+                statHandoff: 'Peticiones humanas',
+                chatTitle: 'Linea de chat',
+                chatSubtitle: 'Haz una pregunta o inicia un reporte de danos. Agrega fotos cuando quieras.',
+                welcome: 'Hola. Puedo ayudar con reembolsos, danos y FAQ.',
+                welcomeMeta: 'Tip: Puedes subir fotos para evaluar el dano.',
+                composerHint: 'Soporte multilenguaje: elige un idioma arriba.',
+                inputPlaceholder: 'Escribe tu mensaje...',
+                chips: ['Rastrear pedido', 'Reportar danos', 'Politica de devolucion', 'Horario'],
+                chipPrompts: ['Where is my order?', 'My item arrived damaged. What should I do?', 'What is your return policy?', 'What are your business hours?']
+            },
+            hi: {
+                brandKicker: 'DamageCare AI',
+                brandTitle: 'Claims Chat Studio',
+                brandSubtitle: 'Damage report, refund aur FAQ ke liye turant madad',
+                language: 'Bhasha',
+                status: 'Online',
+                damageTitle: 'Damage report',
+                damageSub: 'Saaf photos upload karein aur issue batayein. Hum sahi team ko bhej denge.',
+                damageCta: 'Damage report shuru karein',
+                uploadBtn: 'Photos upload karein',
+                uploadHint: 'JPG, PNG, WEBP 8MB tak',
+                faqTitle: 'Quick FAQ',
+                humanTitle: 'Human help',
+                handoffName: 'Naam',
+                handoffEmail: 'Email',
+                handoffOrder: 'Order ID',
+                handoffIssue: 'Issue summary',
+                handoffSubmit: 'Human agent mangiye',
+                analyticsTitle: 'Live analytics',
+                statTotal: 'Total messages',
+                statUnknown: 'Unanswered',
+                statUploads: 'Photos',
+                statHandoff: 'Human requests',
+                chatTitle: 'Chat timeline',
+                chatSubtitle: 'Sawal poochein ya damage report shuru karein. Photos add karein.',
+                welcome: 'Namaste! Main refund, damage report aur FAQ me madad kar sakta hu.',
+                welcomeMeta: 'Tip: Damage ke liye photos upload kar sakte hain.',
+                composerHint: 'Multilingual support: upar se language chunein.',
+                inputPlaceholder: 'Apna message likhein...',
+                chips: ['Order track karein', 'Damage report', 'Return policy', 'Business hours'],
+                chipPrompts: ['Where is my order?', 'My item arrived damaged. What should I do?', 'What is your return policy?', 'What are your business hours?']
+            },
+            fr: {
+                brandKicker: 'DamageCare AI',
+                brandTitle: 'Claims Chat Studio',
+                brandSubtitle: 'Support rapide pour dommages, remboursements et FAQ',
+                language: 'Langue',
+                status: 'En ligne',
+                damageTitle: 'Rapport de dommages',
+                damageSub: 'Televersez des photos claires et decrivez le probleme.',
+                damageCta: 'Demarrer un rapport',
+                uploadBtn: 'Televerser des photos',
+                uploadHint: 'JPG, PNG, WEBP jusqu a 8MB',
+                faqTitle: 'FAQ rapides',
+                humanTitle: 'Aide humaine',
+                handoffName: 'Nom',
+                handoffEmail: 'Email',
+                handoffOrder: 'ID commande',
+                handoffIssue: 'Resume du probleme',
+                handoffSubmit: 'Demander un agent',
+                analyticsTitle: 'Analytique en direct',
+                statTotal: 'Messages totaux',
+                statUnknown: 'Sans reponse',
+                statUploads: 'Photos',
+                statHandoff: 'Demandes humaines',
+                chatTitle: 'Flux de chat',
+                chatSubtitle: 'Posez une question ou lancez un rapport de dommages.',
+                welcome: 'Bonjour! Je peux aider avec remboursements, dommages et FAQ.',
+                welcomeMeta: 'Tip: Televersez des photos pour evaluer les dommages.',
+                composerHint: 'Support multilingue: choisissez une langue.',
+                inputPlaceholder: 'Tapez votre message...',
+                chips: ['Suivre commande', 'Signaler dommages', 'Politique de retour', 'Horaires'],
+                chipPrompts: ['Where is my order?', 'My item arrived damaged. What should I do?', 'What is your return policy?', 'What are your business hours?']
+            }
+        };
+
+        const quickActions = [
+            { id: 'chip-track', promptIndex: 0 },
+            { id: 'chip-damage', promptIndex: 1 },
+            { id: 'chip-return', promptIndex: 2 },
+            { id: 'chip-hours', promptIndex: 3 }
+        ];
+
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const uploadZone = document.getElementById('upload-zone');
+
+        document.getElementById('send-btn').addEventListener('click', () => sendMessage());
+        document.getElementById('user-input').addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        document.getElementById('attach-btn').addEventListener('click', () => {
+            document.getElementById('photo-input').click();
+        });
+
+        document.getElementById('photo-input').addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                uploadPhoto(file);
+            }
+            event.target.value = '';
+        });
+
+        document.getElementById('upload-btn').addEventListener('click', () => {
+            document.getElementById('side-photo-input').click();
+        });
+
+        document.getElementById('side-photo-input').addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                uploadPhoto(file);
+            }
+            event.target.value = '';
+        });
+
+        document.getElementById('damage-cta').addEventListener('click', () => {
+            sendMessage(uiStrings[state.language].chipPrompts[1]);
+            pulseUploadZone();
+        });
+
+        document.getElementById('handoff-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const payload = {
+                name: document.getElementById('handoff-name').value.trim(),
+                email: document.getElementById('handoff-email').value.trim(),
+                order_id: document.getElementById('handoff-order').value.trim(),
+                issue: document.getElementById('handoff-issue').value.trim(),
+                language: state.language
+            };
+
+            if (!payload.name || !payload.email || !payload.issue) {
+                appendSystemMessage('Please complete the form before sending.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/handoff', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+                appendSystemMessage(`${data.message} Ticket: ${data.ticket_id}`);
+                event.target.reset();
+                refreshAnalytics();
+            } catch (error) {
+                appendSystemMessage('Human handoff failed. Please try again.');
+            }
+        });
+
+        document.getElementById('language-select').addEventListener('change', (event) => {
+            state.language = event.target.value;
+            applyLanguage();
+        });
+
+        function applyLanguage() {
+            const t = uiStrings[state.language] || uiStrings.en;
+            document.getElementById('brand-kicker').textContent = t.brandKicker;
+            document.getElementById('brand-title').textContent = t.brandTitle;
+            document.getElementById('brand-subtitle').textContent = t.brandSubtitle;
+            document.getElementById('language-label').textContent = t.language;
+            document.getElementById('status-pill').textContent = t.status;
+            document.getElementById('damage-title').textContent = t.damageTitle;
+            document.getElementById('damage-sub').textContent = t.damageSub;
+            document.getElementById('damage-cta').textContent = t.damageCta;
+            document.getElementById('upload-btn').textContent = t.uploadBtn;
+            document.getElementById('upload-hint').textContent = t.uploadHint;
+            document.getElementById('faq-title').textContent = t.faqTitle;
+            document.getElementById('human-title').textContent = t.humanTitle;
+            document.getElementById('handoff-name-label').textContent = t.handoffName;
+            document.getElementById('handoff-email-label').textContent = t.handoffEmail;
+            document.getElementById('handoff-order-label').textContent = t.handoffOrder;
+            document.getElementById('handoff-issue-label').textContent = t.handoffIssue;
+            document.getElementById('handoff-submit').textContent = t.handoffSubmit;
+            document.getElementById('analytics-title').textContent = t.analyticsTitle;
+            document.getElementById('stat-total-label').textContent = t.statTotal;
+            document.getElementById('stat-unknown-label').textContent = t.statUnknown;
+            document.getElementById('stat-uploads-label').textContent = t.statUploads;
+            document.getElementById('stat-handoff-label').textContent = t.statHandoff;
+            document.getElementById('chat-title').textContent = t.chatTitle;
+            document.getElementById('chat-subtitle').textContent = t.chatSubtitle;
+            document.getElementById('welcome-message').textContent = t.welcome;
+            document.getElementById('welcome-meta').textContent = t.welcomeMeta;
+            document.getElementById('composer-hint').textContent = t.composerHint;
+            userInput.placeholder = t.inputPlaceholder;
+            renderQuickActions();
+        }
+
+        function renderQuickActions() {
+            const container = document.getElementById('quick-actions');
+            const t = uiStrings[state.language] || uiStrings.en;
+            container.innerHTML = '';
+            quickActions.forEach((action, index) => {
+                const button = document.createElement('button');
+                button.className = 'chip';
+                button.textContent = t.chips[index];
+                button.addEventListener('click', () => sendMessage(t.chipPrompts[index]));
+                container.appendChild(button);
+            });
+        }
+
+        async function loadFaqs() {
+            try {
+                const response = await fetch('/faqs?limit=8');
+                const data = await response.json();
+                state.faqs = data.faqs || [];
+                renderFaqs();
+            } catch (error) {
+                state.faqs = [];
+            }
+        }
+
+        function renderFaqs() {
+            const container = document.getElementById('faq-chips');
+            container.innerHTML = '';
+            state.faqs.forEach((question) => {
+                const chip = document.createElement('button');
+                chip.className = 'chip ghost';
+                chip.textContent = question;
+                chip.addEventListener('click', () => sendMessage(question));
+                container.appendChild(chip);
+            });
+        }
+
+        function setTyping(isTyping) {
+            typingIndicator.style.display = isTyping ? 'inline-flex' : 'none';
+        }
+
+        function appendMessage(sender, message, meta = {}) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', `${sender}-message`);
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+
+            const messageP = document.createElement('p');
+            messageP.textContent = message;
+            bubble.appendChild(messageP);
+
+            if (meta.confidence) {
+                const metaSpan = document.createElement('span');
+                const scoreText = typeof meta.score === 'number' ? meta.score.toFixed(2) : 'n/a';
+                metaSpan.className = `meta confidence-${meta.confidence}`;
+                metaSpan.textContent = `Confidence: ${meta.confidence} (${scoreText})`;
+                bubble.appendChild(metaSpan);
+            }
+
+            messageDiv.appendChild(bubble);
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function appendSystemMessage(message) {
+            appendMessage('system', message);
+        }
+
+        function appendImageMessage(imageUrl, caption) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', 'user-message');
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble image-bubble';
+
+            const image = document.createElement('img');
+            image.src = imageUrl;
+            image.alt = 'Uploaded damage photo';
+            bubble.appendChild(image);
+
+            if (caption) {
+                const captionEl = document.createElement('span');
+                captionEl.className = 'meta';
+                captionEl.textContent = caption;
+                bubble.appendChild(captionEl);
+            }
+
+            messageDiv.appendChild(bubble);
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage(overrideText) {
+            const message = (overrideText || userInput.value).trim();
+            if (!message) {
+                return;
+            }
+
+            appendMessage('user', message);
+            userInput.value = '';
+            setTyping(true);
+
+            try {
+                const response = await fetch('/get_response', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: message,
+                        language: state.language
+                    })
+                });
+
+                const data = await response.json();
+                appendMessage('bot', data.response, {
+                    confidence: data.confidence,
+                    score: data.score
+                });
+
+                if (data.action === 'request_photo') {
+                    appendSystemMessage(data.photo_request);
+                    pulseUploadZone();
+                }
+
+                refreshAnalytics();
+            } catch (error) {
+                appendSystemMessage('Network error. Please try again.');
+            } finally {
+                setTyping(false);
+            }
+        }
+
+        async function uploadPhoto(file) {
+            const previewUrl = URL.createObjectURL(file);
+            appendImageMessage(previewUrl, 'Uploading photo...');
+            pulseUploadZone();
+
+            const formData = new FormData();
+            formData.append('photo', file);
+            formData.append('language', state.language);
+
+            try {
+                const response = await fetch('/upload_photo', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.file_url) {
+                    appendImageMessage(data.file_url, 'Photo added to report');
+                }
+                appendMessage('bot', data.message);
+                refreshAnalytics();
+            } catch (error) {
+                appendSystemMessage('Upload failed. Please try again.');
+            }
+        }
+
+        async function refreshAnalytics() {
+            try {
+                const response = await fetch('/analytics');
+                const data = await response.json();
+                document.getElementById('stat-total').textContent = data.total_messages || 0;
+                document.getElementById('stat-unknown').textContent = data.unknown_messages || 0;
+                document.getElementById('stat-uploads').textContent = data.uploads || 0;
+                document.getElementById('stat-handoff').textContent = data.handoffs || 0;
+            } catch (error) {
+                // Silent fail for local analytics polling
+            }
+        }
+
+        function pulseUploadZone() {
+            uploadZone.classList.add('pulse');
+            setTimeout(() => uploadZone.classList.remove('pulse'), 1500);
+        }
+
+        applyLanguage();
+        loadFaqs();
+        refreshAnalytics();
+        setInterval(refreshAnalytics, 15000);
+    </script>
+</body>
+</html>
